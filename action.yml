@@ -1,0 +1,56 @@
+name: Publish Markdown to markdown.bz
+description: Markdownファイルを公開し、完成した共有URLを出力します
+branding:
+  icon: file-text
+  color: blue
+inputs:
+  markdown-path:
+    description: 公開するMarkdownファイルのパス
+    required: false
+    default: README.md
+  title:
+    description: 表示タイトル。空の場合はMarkdown内の最初の見出し
+    required: false
+    default: ''
+  expiry-days:
+    description: 3、7、30、60、100、neverのいずれか
+    required: false
+    default: never
+  password:
+    description: 閲覧パスワード。必要な場合だけGitHub Actions secretsから渡す
+    required: false
+    default: ''
+  show-title-when-locked:
+    description: パスワード入力前にもタイトルを表示するか
+    required: false
+    default: 'false'
+outputs:
+  public-url:
+    description: 完成した共有URL
+    value: ${{ steps.publish.outputs.public-url }}
+  slug:
+    description: 共有文書のID
+    value: ${{ steps.publish.outputs.slug }}
+runs:
+  using: composite
+  steps:
+    - id: publish
+      shell: bash
+      env:
+        MARKDOWN_PATH: ${{ inputs.markdown-path }}
+        MARKDOWN_TITLE: ${{ inputs.title }}
+        MARKDOWN_EXPIRY: ${{ inputs.expiry-days }}
+        MARKDOWN_PASSWORD: ${{ inputs.password }}
+        SHOW_TITLE_WHEN_LOCKED: ${{ inputs.show-title-when-locked }}
+      run: |
+        args=("$MARKDOWN_PATH" --expiry-days "$MARKDOWN_EXPIRY" --github-output)
+        if [[ -n "$MARKDOWN_TITLE" ]]; then
+          args+=(--title "$MARKDOWN_TITLE")
+        fi
+        if [[ -n "$MARKDOWN_PASSWORD" ]]; then
+          args+=(--password-env MARKDOWN_PASSWORD)
+        fi
+        if [[ "$SHOW_TITLE_WHEN_LOCKED" == "true" ]]; then
+          args+=(--show-title-when-locked)
+        fi
+        node "$GITHUB_ACTION_PATH/bin/markdownbz.mjs" "${args[@]}"

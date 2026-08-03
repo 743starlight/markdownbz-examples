@@ -1,0 +1,17 @@
+{
+  "name": "markdownbz-examples",
+  "version": "1.0.0",
+  "private": true,
+  "description": "markdown共有ツールの公式APIサンプル、CLI、GitHub Action",
+  "type": "module",
+  "bin": {
+    "markdownbz": "./bin/markdownbz.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,39 @@
+name: Publish Markdown example
+
+on:
+  workflow_dispatch:
+    inputs:
+      markdown-path:
+        description: 公開するMarkdownファイル
+        required: true
+        default: README.md
+      expiry-days:
+        description: 表示期限
+        required: true
+        type: choice
+        default: never
+        options:
+          - never
+          - '3'
+          - '7'
+          - '30'
+          - '60'
+          - '100'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: markdown
+        uses: ./
+        with:
+          markdown-path: ${{ inputs.markdown-path }}
+          expiry-days: ${{ inputs.expiry-days }}
+      - name: Add URL to summary
+        env:
+          PUBLIC_URL: ${{ steps.markdown.outputs.public-url }}
+        run: echo "Published URL: $PUBLIC_URL" >> "$GITHUB_STEP_SUMMARY"
