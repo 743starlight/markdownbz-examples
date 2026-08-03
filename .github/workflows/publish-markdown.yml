@@ -19,6 +19,11 @@ on:
           - '30'
           - '60'
           - '100'
+      allow-indexing:
+        description: Googleなどの検索対象として公開する
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,6 +38,7 @@ jobs:
         with:
           markdown-path: ${{ inputs.markdown-path }}
           expiry-days: ${{ inputs.expiry-days }}
+          allow-indexing: ${{ inputs.allow-indexing }}
       - name: Add URL to summary
         env:
           PUBLIC_URL: ${{ steps.markdown.outputs.public-url }}

@@ -11,6 +11,7 @@ const response = await fetch('https://markdown.bz/api/v1/documents', {
     markdown,
     title: 'APIから公開したMarkdown',
     expiryDays: 7,
+    allowIndexing: false,
   }),
 });
 const result = await response.json();

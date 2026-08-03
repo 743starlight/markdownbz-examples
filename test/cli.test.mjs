@@ -57,7 +57,26 @@ test('無期限を既定値としてMarkdownを公開し完成URLを返す', asy
     assert.equal(result.stdout.trim(), 'https://markdown.bz/d/testSlug');
     assert.equal(received.markdown, '# CLIテスト\n');
     assert.equal(received.expiryDays, null);
+    assert.equal(received.allowIndexing, false);
     assert.match(await readFile(outputPath, 'utf8'), /public-url=https:\/\/markdown\.bz\/d\/testSlug/);
+
+    const publicResult = await runCli([
+      markdownPath,
+      '--base-url',
+      `http://127.0.0.1:${address.port}`,
+      '--allow-indexing',
+    ]);
+    assert.equal(publicResult.code, 0);
+    assert.equal(received.allowIndexing, true);
+
+    const protectedResult = await runCli([
+      markdownPath,
+      '--allow-indexing',
+      '--password-env',
+      'MARKDOWN_PASSWORD',
+    ], { MARKDOWN_PASSWORD: 'secret123' });
+    assert.equal(protectedResult.code, 1);
+    assert.match(protectedResult.stderr, /パスワード付き文書/);
   } finally {
     server.close();
     await rm(workdir, { recursive: true, force: true });

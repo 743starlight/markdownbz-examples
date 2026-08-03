@@ -24,6 +24,10 @@ inputs:
     description: パスワード入力前にもタイトルを表示するか
     required: false
     default: 'false'
+  allow-indexing:
+    description: Googleなどの検索対象として公開するか。一般公開してよい文書だけtrue
+    required: false
+    default: 'false'
 outputs:
   public-url:
     description: 完成した共有URL
@@ -42,6 +46,7 @@ runs:
         MARKDOWN_EXPIRY: ${{ inputs.expiry-days }}
         MARKDOWN_PASSWORD: ${{ inputs.password }}
         SHOW_TITLE_WHEN_LOCKED: ${{ inputs.show-title-when-locked }}
+        ALLOW_INDEXING: ${{ inputs.allow-indexing }}
       run: |
         args=("$MARKDOWN_PATH" --expiry-days "$MARKDOWN_EXPIRY" --github-output)
         if [[ -n "$MARKDOWN_TITLE" ]]; then
@@ -52,5 +57,8 @@ runs:
         fi
         if [[ "$SHOW_TITLE_WHEN_LOCKED" == "true" ]]; then
           args+=(--show-title-when-locked)
+        fi
+        if [[ "$ALLOW_INDEXING" == "true" ]]; then
+          args+=(--allow-indexing)
         fi
         node "$GITHUB_ACTION_PATH/bin/markdownbz.mjs" "${args[@]}"

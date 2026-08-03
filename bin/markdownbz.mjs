@@ -17,6 +17,7 @@ Options:
   --expiry-days <days|never>   3, 7, 30, 60, 100, never（既定: never）
   --password-env <name>        閲覧パスワードを読む環境変数名
   --show-title-when-locked      ロック中もタイトルを表示
+  --allow-indexing              Googleなどの検索対象として公開
   --json                       レスポンスJSONを出力
   --base-url <url>             APIのベースURL（既定: https://markdown.bz）
   --help                       このヘルプを表示
@@ -24,6 +25,7 @@ Options:
 Examples:
   markdownbz README.md
   markdownbz report.md --expiry-days 7
+  markdownbz public-guide.md --allow-indexing
   MARKDOWN_PASSWORD='...' markdownbz private.md --password-env MARKDOWN_PASSWORD
   cat README.md | markdownbz -`;
 }
@@ -49,6 +51,7 @@ export function parseArgs(args) {
     expiryDays: 'never',
     passwordEnv: undefined,
     showTitleWhenLocked: false,
+    allowIndexing: false,
     json: false,
     githubOutput: false,
     baseUrl: process.env.MARKDOWNBZ_BASE_URL || 'https://markdown.bz',
@@ -59,6 +62,10 @@ export function parseArgs(args) {
     if (arg === '--help') return { help: true, options };
     if (arg === '--show-title-when-locked') {
       options.showTitleWhenLocked = true;
+      continue;
+    }
+    if (arg === '--allow-indexing') {
+      options.allowIndexing = true;
       continue;
     }
     if (arg === '--json') {
@@ -136,8 +143,12 @@ async function publish(options) {
   };
   if (options.title !== undefined) body.title = options.title;
   const password = passwordFromEnvironment(options.passwordEnv);
+  if (password !== undefined && options.allowIndexing) {
+    throw new Error('パスワード付き文書は検索エンジンへ公開できません');
+  }
   if (password !== undefined) body.password = password;
   if (options.showTitleWhenLocked) body.showTitleWhenLocked = true;
+  body.allowIndexing = options.allowIndexing;
 
   const endpoint = new URL(API_PATH, options.baseUrl);
   const response = await fetch(endpoint, {

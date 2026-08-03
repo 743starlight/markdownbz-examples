@@ -37,6 +37,9 @@ node bin/markdownbz.mjs README.md
 # 7日間
 node bin/markdownbz.mjs report.md --expiry-days 7
 
+# Googleなどの検索対象として公開（既定は検索非公開）
+node bin/markdownbz.mjs public-guide.md --allow-indexing
+
 # 標準入力
 cat README.md | node bin/markdownbz.mjs -
 
@@ -45,7 +48,7 @@ MARKDOWN_PASSWORD='example-password' \
   node bin/markdownbz.mjs private.md --password-env MARKDOWN_PASSWORD
 ```
 
-利用できる期限は`3`、`7`、`30`、`60`、`100`、`never`です。`--json`を付けると`slug`、`publicUrl`、`expiresAt`を含むJSONを出力します。
+利用できる期限は`3`、`7`、`30`、`60`、`100`、`never`です。`--json`を付けると`slug`、`publicUrl`、`expiresAt`を含むJSONを出力します。共有URLは誰でもアクセスできますが、検索エンジンへの公開は既定で無効です。一般公開してよい文書だけ`--allow-indexing`を指定してください。パスワードとは併用できません。
 
 ## curl / Node.js
 
@@ -71,6 +74,7 @@ steps:
     with:
       markdown-path: report.md
       expiry-days: '7'
+      allow-indexing: 'false'
   - run: echo "${{ steps.publish.outputs.public-url }}"
 ```
 
@@ -93,6 +97,7 @@ API v1はローカル画像のアップロードに対応しません。画像�
 
 - 個人情報、秘密情報、APIキー、認証情報を公開しないでください。
 - パスワード保護はエンドツーエンド暗号化ではありません。
+- 検索公開は既定で無効です。公開情報だけに`--allow-indexing`または`allow-indexing: 'true'`を指定してください。
 - 無期限は期限による自動削除を行わない設定であり、恒久保存を保証しません。
 - 公開後の本文編集と期限延長はできません。修正時は新しいURLを作成してください。
 
