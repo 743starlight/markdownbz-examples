@@ -36,4 +36,6 @@ jobs:
       - name: Add URL to summary
         env:
           PUBLIC_URL: ${{ steps.markdown.outputs.public-url }}
-        run: echo "Published URL: $PUBLIC_URL" >> "$GITHUB_STEP_SUMMARY"
+        # コロンを含むコマンドをブロック化し、YAMLのキー区切りとして誤解釈させない。
+        run: |
+          echo "Published URL: $PUBLIC_URL" >> "$GITHUB_STEP_SUMMARY"
