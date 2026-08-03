@@ -48,7 +48,7 @@ MARKDOWN_PASSWORD='example-password' \
   node bin/markdownbz.mjs private.md --password-env MARKDOWN_PASSWORD
 ```
 
-利用できる期限は`3`、`7`、`30`、`60`、`100`、`never`です。`--json`を付けると`slug`、`publicUrl`、`expiresAt`を含むJSONを出力します。共有URLは誰でもアクセスできますが、検索エンジンへの公開は既定で無効です。一般公開してよい文書だけ`--allow-indexing`を指定してください。パスワードとは併用できません。
+利用できる期限は`3`、`7`、`30`、`60`、`100`、`never`です。`--json`を付けると`slug`、`publicUrl`、`expiresAt`を含むJSONを出力します。共有URLは誰でもアクセスできますが、検索エンジンへの公開は既定で無効です。一般公開してよい文書だけ`--allow-indexing`を指定してください。この設定は検索結果への掲載だけを制御し、OGP・X（Twitter）Cardなどのリンクプレビューには影響しません。パスワードとは併用できません。
 
 ## curl / Node.js
 
@@ -97,7 +97,7 @@ API v1はローカル画像のアップロードに対応しません。画像�
 
 - 個人情報、秘密情報、APIキー、認証情報を公開しないでください。
 - パスワード保護はエンドツーエンド暗号化ではありません。
-- 検索公開は既定で無効です。公開情報だけに`--allow-indexing`または`allow-indexing: 'true'`を指定してください。
+- 検索公開は既定で無効です。公開情報だけに`--allow-indexing`または`allow-indexing: 'true'`を指定してください。検索非公開でもOGP・X（Twitter）Cardなどのリンクプレビューは有効です。
 - 無期限は期限による自動削除を行わない設定であり、恒久保存を保証しません。
 - 公開後の本文編集と期限延長はできません。修正時は新しいURLを作成してください。
 

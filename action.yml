@@ -25,7 +25,7 @@ inputs:
     required: false
     default: 'false'
   allow-indexing:
-    description: Googleなどの検索対象として公開するか。一般公開してよい文書だけtrue
+    description: Googleなどの検索結果に掲載するか。既定は非公開で、リンクプレビューには影響しない
     required: false
     default: 'false'
 outputs:
