@@ -65,7 +65,7 @@ permissions:
   contents: read
 
 steps:
-  - uses: actions/checkout@v4
+  - uses: actions/checkout@v7
   - id: publish
     uses: 743starlight/markdownbz-examples@v1
     with:
