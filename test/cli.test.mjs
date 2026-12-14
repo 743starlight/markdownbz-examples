@@ -22,7 +22,7 @@ function runCli(args, env = {}) {
   });
 }
 
-test('無期限を既定値としてMarkdownを公開し完成URLを返す', async () => {
+test('30日を既定値としてMarkdownを公開し完成URLを返す', async () => {
   const workdir = await mkdtemp(join(tmpdir(), 'markdownbz-cli-'));
   const markdownPath = join(workdir, 'README.md');
   const outputPath = join(workdir, 'github-output');
@@ -38,7 +38,7 @@ test('無期限を既定値としてMarkdownを公開し完成URLを返す', asy
       response.end(JSON.stringify({
         slug: 'testSlug',
         publicUrl: 'https://markdown.bz/d/testSlug',
-        expiresAt: null,
+        expiresAt: '2027-01-13T00:00:00.000Z',
       }));
     });
   });
@@ -56,7 +56,8 @@ test('無期限を既定値としてMarkdownを公開し完成URLを返す', asy
     assert.equal(result.code, 0);
     assert.equal(result.stdout.trim(), 'https://markdown.bz/d/testSlug');
     assert.equal(received.markdown, '# CLIテスト\n');
-    assert.equal(received.expiryDays, null);
+    // 期限を指定しないときは、APIの既定と同じ30日を送る。
+    assert.equal(received.expiryDays, 30);
     assert.equal(received.allowIndexing, false);
     assert.match(await readFile(outputPath, 'utf8'), /public-url=https:\/\/markdown\.bz\/d\/testSlug/);
 
@@ -86,5 +87,11 @@ test('無期限を既定値としてMarkdownを公開し完成URLを返す', asy
 test('未対応の期限をAPI送信前に拒否する', async () => {
   const result = await runCli(['README.md', '--expiry-days', '1']);
   assert.equal(result.code, 1);
-  assert.match(result.stderr, /3, 7, 30, 60, 100, never/);
+  assert.match(result.stderr, /3, 7, 30, 60, 100 のいずれか/);
+});
+
+test('APIでは作れない無期限（never）を、理由を添えて拒否する', async () => {
+  const result = await runCli(['README.md', '--expiry-days', 'never']);
+  assert.equal(result.code, 1);
+  assert.match(result.stderr, /APIでは無期限の共有を作れません/);
 });

@@ -1,6 +1,6 @@
 # markdown.bz examples
 
-[markdown共有ツール](https://markdown.bz)の公式APIサンプル、依存パッケージなしのNode.js CLI、GitHub Actionです。Markdownを送信すると、ブラウザで読める完成URLを受け取れます。アカウントやAPIキーは不要で、表示期限は無期限が既定です。
+[markdown共有ツール](https://markdown.bz)の公式APIサンプル、依存パッケージなしのNode.js CLI、GitHub Actionです。Markdownを送信すると、ブラウザで読める完成URLを受け取れます。アカウントやAPIキーは不要で、表示期限は30日が既定です。
 
 ## すぐ試す
 
@@ -31,7 +31,7 @@ markdownbz <file|-> [options]
 ```
 
 ```bash
-# 無期限（既定）
+# 30日間（既定）
 node bin/markdownbz.mjs README.md
 
 # 7日間
@@ -48,7 +48,7 @@ MARKDOWN_PASSWORD='example-password' \
   node bin/markdownbz.mjs private.md --password-env MARKDOWN_PASSWORD
 ```
 
-利用できる期限は`3`、`7`、`30`、`60`、`100`、`never`です。`--json`を付けると`slug`、`publicUrl`、`expiresAt`を含むJSONを出力します。共有URLは誰でもアクセスできますが、検索エンジンへの公開は既定で無効です。一般公開してよい文書だけ`--allow-indexing`を指定してください。この設定は検索結果への掲載だけを制御し、OGP・X（Twitter）Cardなどのリンクプレビューには影響しません。パスワードとは併用できません。
+利用できる期限は`3`、`7`、`30`、`60`、`100`で、既定は`30`です。APIでは無期限の共有を作れません（無期限は[markdown.bz](https://markdown.bz/upload)にGoogleでログインして公開した場合だけ選べます）。`--json`を付けると`slug`、`publicUrl`、`expiresAt`を含むJSONを出力します。共有URLは誰でもアクセスできますが、検索エンジンへの公開は既定で無効です。一般公開してよい文書だけ`--allow-indexing`を指定してください。この設定は検索結果への掲載だけを制御し、OGP・X（Twitter）Cardなどのリンクプレビューには影響しません。パスワードとは併用できません。
 
 ## curl / Node.js
 
@@ -98,7 +98,6 @@ API v1はローカル画像のアップロードに対応しません。画像�
 - 個人情報、秘密情報、APIキー、認証情報を公開しないでください。
 - パスワード保護はエンドツーエンド暗号化ではありません。
 - 検索公開は既定で無効です。公開情報だけに`--allow-indexing`または`allow-indexing: 'true'`を指定してください。検索非公開でもOGP・X（Twitter）Cardなどのリンクプレビューは有効です。
-- 無期限は期限による自動削除を行わない設定であり、恒久保存を保証しません。
 - 公開後の本文編集と期限延長はできません。修正時は新しいURLを作成してください。
 
 脆弱性の連絡方法は[SECURITY.md](SECURITY.md)を参照してください。

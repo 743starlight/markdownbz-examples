@@ -11,9 +11,8 @@ on:
         description: 表示期限
         required: true
         type: choice
-        default: never
+        default: '30'
         options:
-          - never
           - '3'
           - '7'
           - '30'

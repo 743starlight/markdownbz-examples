@@ -5,7 +5,10 @@ import { readFile } from 'node:fs/promises';
 
 const API_PATH = '/api/v1/documents';
 const MAX_MARKDOWN_BYTES = 1024 * 1024;
-const ALLOWED_EXPIRY_DAYS = new Set(['3', '7', '30', '60', '100', 'never']);
+// 公開APIはログインしない作成のため、無期限（never）は作れない。無期限はGoogleでログインしたWebの公開だけで選べる。
+// 既定はAPIの既定と同じ30日にし、期限を指定しない利用でも送る値と作られる期限を一致させる。
+const ALLOWED_EXPIRY_DAYS = new Set(['3', '7', '30', '60', '100']);
+const DEFAULT_EXPIRY_DAYS = '30';
 
 function usage() {
   return `markdownbz <file|-> [options]
@@ -14,7 +17,7 @@ Markdownファイルをmarkdown共有ツールへ公開し、完成URLを返し�
 
 Options:
   --title <text>               表示タイトル
-  --expiry-days <days|never>   3, 7, 30, 60, 100, never（既定: never）
+  --expiry-days <days>         3, 7, 30, 60, 100（既定: 30）
   --password-env <name>        閲覧パスワードを読む環境変数名
   --show-title-when-locked      ロック中もタイトルを表示
   --allow-indexing              Googleなどの検索対象として公開
@@ -48,7 +51,7 @@ export function parseArgs(args) {
   const options = {
     file: '',
     title: undefined,
-    expiryDays: 'never',
+    expiryDays: DEFAULT_EXPIRY_DAYS,
     passwordEnv: undefined,
     showTitleWhenLocked: false,
     allowIndexing: false,
@@ -102,8 +105,11 @@ export function parseArgs(args) {
   }
 
   if (!options.file) throw new Error('Markdownファイルまたは標準入力の - を指定してください');
+  if (options.expiryDays === 'never') {
+    throw new Error('APIでは無期限の共有を作れません。--expiry-days は 3, 7, 30, 60, 100 のいずれかです（無期限はGoogleでログインしてWebから公開してください）');
+  }
   if (!ALLOWED_EXPIRY_DAYS.has(options.expiryDays)) {
-    throw new Error('--expiry-days は 3, 7, 30, 60, 100, never のいずれかです');
+    throw new Error('--expiry-days は 3, 7, 30, 60, 100 のいずれかです');
   }
 
   try {
@@ -139,7 +145,7 @@ async function publish(options) {
   const markdown = await readMarkdown(options.file);
   const body = {
     markdown,
-    expiryDays: options.expiryDays === 'never' ? null : Number(options.expiryDays),
+    expiryDays: Number(options.expiryDays),
   };
   if (options.title !== undefined) body.title = options.title;
   const password = passwordFromEnvironment(options.passwordEnv);

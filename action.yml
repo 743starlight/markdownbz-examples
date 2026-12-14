@@ -13,9 +13,9 @@ inputs:
     required: false
     default: ''
   expiry-days:
-    description: 3、7、30、60、100、neverのいずれか
+    description: 3、7、30、60、100のいずれか（APIでは無期限を作れない）
     required: false
-    default: never
+    default: '30'
   password:
     description: 閲覧パスワード。必要な場合だけGitHub Actions secretsから渡す
     required: false
